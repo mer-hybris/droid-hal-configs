@@ -17,6 +17,47 @@ ports = $input_fm@equals:$input_equals->$source_input_fmradio
 module= module-loopback@$fm_loopback_args
 flags = refresh_always, module_unload_immediately
 
+# ohm requests <output>asfmradio[lp] for the active output;
+# the "lp" variants route FM through a loopback module.
+[device]
+type  = headphoneasfmradio
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+flags = refresh_always
+
+[device]
+type  = headphoneasfmradiolp
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+module= module-loopback@$fm_loopback_args
+flags = refresh_always, module_unload_immediately
+
+[device]
+type  = headsetasfmradio
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+flags = refresh_always
+
+[device]
+type  = headsetasfmradiolp
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+module= module-loopback@$fm_loopback_args
+flags = refresh_always, module_unload_immediately
+
+[device]
+type  = lineoutasfmradio
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+flags = refresh_always
+
+[device]
+type  = lineoutasfmradiolp
+source= $input_fm@equals:$input_equals
+ports = $input_fm@equals:$input_equals->$source_input_fmradio
+module= module-loopback@$fm_loopback_args
+flags = refresh_always, module_unload_immediately
+
 [stream]
 property = media.name@equals:"fmradio-loopback"
 group    = player
