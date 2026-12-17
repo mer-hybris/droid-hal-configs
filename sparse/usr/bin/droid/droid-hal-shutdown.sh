@@ -33,18 +33,27 @@
 #    class_stop core
 
 # Kill all processes that are in this same cgroup.
-# Deducing the name of the service's cgroup based on the shutdown script's
-# cgroup name.
-CGROUP=$(sed -r '/1:name=systemd:/!d;s|||;s|/control||' < /proc/self/cgroup)
-if [ ! -f "/sys/fs/cgroup/systemd/$CGROUP/cgroup.procs" ]; then
-    echo "No such cgroup: $CGROUP"
+
+CGROUP=$(systemctl show --property=ControlGroup droid-hal-init | sed 's/ControlGroup=//')
+if [ -z "$CGROUP" ]; then
+    echo "Failed to get droid-hal-init cgroup"
+    exit 1
+fi
+if [ -d "/sys/fs/cgroup/systemd/" ]; then
+    # Legacy hybrid cgroups hierarchy
+    PROCS_PATH="/sys/fs/cgroup/systemd/$CGROUP/cgroup.procs"
+else
+    PROCS_PATH="/sys/fs/cgroup/$CGROUP/cgroup.procs"
+fi
+if [ ! -f "$PROCS_PATH" ]; then
+    echo "cgroup.procs path not found: $PROCS_PATH"
     exit 1
 fi
 
 get_pids() {
     # Get list of running pids in this cgroup, excluding this script
     # return list $PIDS and $NUM_PIDS
-    PIDS=$(grep -Ev "\b$$\b" "/sys/fs/cgroup/systemd/$CGROUP/cgroup.procs")
+    PIDS=$(grep -Ev "\b$$\b" "$PROCS_PATH")
     NUM_PIDS=$(echo "$PIDS" | wc -w)
     echo "Android service PIDs remaining: $NUM_PIDS"
 }
