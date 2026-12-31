@@ -24,6 +24,8 @@
 #  Nexus 4:      pixel_ratio=1.3 (then icon_res becomes 1.25)
 #  Xperia 1:     2.5
 # packages_own_system: adaptation gets /system from rpm instead of device partition
+# enable_android_xtables: set to 1 for adaptations that need Android
+# iptables backends and OEM firewall chains before vendor services start
 
 # Image configuration:
 # remove_sailfish_applications: set this if you do not want sailfish applications pattern
@@ -361,7 +363,7 @@ config_files() {
 # android version-specific sparse (if exists), then
 # vendor sparse submodule (if exists), then
 # sparse for adaptation that package own /system (if applicable), then
-# device specific sparse:
+# optional Android firewall setup, then device specific sparse:
 copy_files_from %{dcd_sparse}
 delete_files tmp/droid-config.files delete_file.list 1
 %if 0%{?android_version_major:1}
@@ -374,6 +376,9 @@ delete_files tmp/droid-config.files \
 %endif
 %if 0%{?packages_own_system:1}
 copy_files_from %{dcd_sparse}-ownsystem
+%endif
+%if 0%{?enable_android_xtables}
+copy_files_from %{dcd_sparse}-android-xtables
 %endif
 copy_files_from %{dcd_path}/sparse
 delete_files tmp/droid-config.files delete_file_%{rpm_device}.list 1
