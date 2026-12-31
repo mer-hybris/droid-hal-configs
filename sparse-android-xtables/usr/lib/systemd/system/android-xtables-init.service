@@ -1,0 +1,12 @@
+[Unit]
+Description=Set up Android OEM firewall chains
+DefaultDependencies=no
+After=systemd-tmpfiles-setup.service
+Before=droid-hal-init.service
+
+[Service]
+Type=oneshot
+# Bound the xtables lock wait before Android starts.
+TimeoutStartSec=15
+ExecStart=/usr/bin/droid/android-xtables-init.sh
+RemainAfterExit=yes

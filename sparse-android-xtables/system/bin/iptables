@@ -1,0 +1,11 @@
+#!/system/bin/sh
+
+# Android's netutils wrapper needs both backends. The system image also
+# links the IPv4 and IPv6 save and restore commands to this script.
+tool=${0##*/}
+case "$tool" in
+    iptables|ip6tables|iptables-save|ip6tables-save|iptables-restore|ip6tables-restore)
+        exec "/sbin/$tool" "$@"
+        ;;
+    *) exit 127 ;;
+esac
